@@ -7539,8 +7539,8 @@ const until = async (what, ms, check) => {
   const pk = natives(calls).find((x) => x.videoPick);
   assert.deepEqual(pk.videoPick, { token: "t-sub", choice: 0, subLang: "ext:0", subAuto: true });
 }
-// #2639: e2e.mjs refuses to wipe an E2E_WORK folder it didn't create, and rejects roots, user
-// folders and anything outside a temp or run folder.
+// #2639: e2e.mjs refuses to wipe an E2E_WORK folder it didn't create, and rejects roots, the
+// repository and user folders.
 {
   const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), "mdm-e2e-guard-test-"));
   try {
@@ -7607,7 +7607,7 @@ const until = async (what, ms, check) => {
     assert.throws(() => validateWorkDir(directLink, opts), /symbolic link/i);
     const escapeParent = path.join(fakeTemp, "escape-home");
     fs.symlinkSync(fakeHome, escapeParent, linkType);
-    assert.throws(() => validateWorkDir(path.join(escapeParent, "sub"), opts), /subfolder inside a temp folder/i);
+    assert.equal(validateWorkDir(path.join(escapeParent, "sub"), opts), path.join(escapeParent, "sub"), "a missing folder under a link to a plain folder is fine");
 
     // 8. Allows subfolders under repo target/ and CARGO_TARGET_DIR, refuses roots and user/outside paths.
     const repoRun = path.join(fakeRepo, "target", "e2e-2");
@@ -7621,15 +7621,17 @@ const until = async (what, ms, check) => {
       [path.parse(sandbox).root, /drive or filesystem root/i],
       [fakeRepo, /repository root/i],
       [sandbox, /repository root|parent/i],
-      [path.join(fakeRepo, "extension"), /subfolder inside a temp folder/i],
       [path.join(fakeRepo, "target"), /not the folder itself/i],
       [fakeTemp, /not the folder itself/i],
       [fakeCargoTarget, /not the folder itself/i],
       [fakeHome, /user folder/i],
       [path.join(fakeHome, "Documents"), /user folder/i],
-      [path.join(fakeHome, "Documents", "notes"), /subfolder inside a temp folder/i],
-      [path.join(fakeOutside, "e2e"), /subfolder inside a temp folder/i],
     ];
+    // A run folder anywhere else (beside the worktree) is fine while it's missing or empty; a
+    // full one without the marker is refused (case 4).
+    const outsideRun = path.join(fakeOutside, "e2e");
+    prepareWorkDir(outsideRun, opts);
+    assert.ok(fs.lstatSync(path.join(outsideRun, WORK_MARKER)).isFile(), "a run folder outside temp and target is allowed");
     for (const [badPath, pattern] of forbidden) {
       assert.throws(() => validateWorkDir(badPath, opts), pattern, `refuses ${badPath}`);
     }

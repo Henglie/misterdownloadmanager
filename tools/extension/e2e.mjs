@@ -261,9 +261,8 @@ export function validateWorkDir(workDir, options = {}) {
   if (exactBase) {
     throw new Error(`refusing E2E_WORK (${resolved}): use a subfolder inside ${exactBase.resolved}, not the folder itself`);
   }
-  if (!allowedBases.some((b) => isInside(b.real, real))) {
-    throw new Error(`refusing E2E_WORK (${resolved}): must be a subfolder inside a temp folder or ${repoTarget}`);
-  }
+  // Any other folder is allowed (a run folder beside the worktree, say): the marker check below
+  // keeps a folder this script didn't create from being wiped.
 
   if (stat) {
     if (!stat.isDirectory()) {
