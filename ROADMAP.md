@@ -583,6 +583,13 @@ Bug fixes from the first days of 0.5.0, a Safari extension, and more file types.
 
 Everything below ships together, in version 0.6.0, the next release.
 
+- ✅ Browser add-on: works from Chrome and Edge 109 and Firefox ESR 115, the last versions for
+  Windows 7 and 8.1, and the browsers built on them there (Supermium, r3dfox, Thorium): its
+  popup's colours and the video button's look without the newer CSS those versions lack, the
+  background part kept running while a download is handed over (Chrome 109 stops it after 30
+  seconds otherwise), the popup's **Allow on all sites** where Firefox before 127 didn't give the
+  add-on access to web sites, and a test that fails when the add-on uses a newer browser feature
+  without a fallback
 - ✅ The screenshots' demo ZIP is a real archive, so the list in the pictures no longer shows it
   as Damaged after the archive test ([#1661](https://github.com/anefzaoui/misterdownloadmanager/issues/1661))
 
